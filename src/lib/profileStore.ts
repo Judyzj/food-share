@@ -6,7 +6,7 @@ const CHAT_KEY = 'foodmap_chat'
 const ACTIVE_USER_KEY = 'foodmap_active_user'
 
 export function getActiveUser(): 'new' | 'demo' {
-  return (localStorage.getItem(ACTIVE_USER_KEY) as 'new' | 'demo') || 'new'
+  return (localStorage.getItem(ACTIVE_USER_KEY) as 'new' | 'demo') || 'demo'
 }
 
 export function setActiveUser(user: 'new' | 'demo') {
