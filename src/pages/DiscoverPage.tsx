@@ -10,25 +10,29 @@ const tabs = ['广场', '热榜', '附近', '活动']
 
 const posts = [
   {
-    user: '小李', avatar: '李', avatarBg: 'bg-blue-400', time: '10分钟前', shop: '湘里人家',
+    user: '小李', avatar: '李', avatarBg: 'bg-blue-400', time: '10分钟前',
+    shop: '湘里人家',
     text: '今天辣椒炒肉超级下饭！！！吃完整个人都冒汗了，辣味刚好，强烈推荐下午饭点这个',
-    img: 'https://images.unsplash.com/photo-1603360946369-dc9bb6258143?w=600&q=80',
+    img: 'https://images.unsplash.com/photo-1569050467447-ce54b3bbc37d?w=600&q=80',
     likes: 14, comments: 5, liked: false, saved: false, tags: ['湘菜', '辣的美食'],
   },
   {
-    user: '阿雪', avatar: '雪', avatarBg: 'bg-rose-400', time: '1小时前', shop: '绿野轻食',
+    user: '阿雪', avatar: '雪', avatarBg: 'bg-rose-400', time: '1小时前',
+    shop: '绿野轻食',
     text: '终于找到一家不贵又新鲜的轻食了！沙拉配的芝麻汁一绝，而且分量很足，30块钱吃饱完全没问题',
     img: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=600&q=80',
     likes: 8, comments: 3, liked: false, saved: true, tags: ['轻食', '性价比'],
   },
   {
-    user: '大壮', avatar: '壮', avatarBg: 'bg-green-500', time: '2小时前', shop: '兰州正宗牛肉面',
+    user: '大壮', avatar: '壮', avatarBg: 'bg-green-500', time: '2小时前',
+    shop: '兰州正宗牛肉面',
     text: '面是真大碗！汤汁醇厚，加辣版更香，5块钱加辣超值。唯一缺点是排队要20分钟，建议错峰',
-    img: 'https://images.unsplash.com/photo-1555126634-323283e090fa?w=600&q=80',
+    img: 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=600&q=80',
     likes: 21, comments: 9, liked: true, saved: false, tags: ['面食', '排队也值'],
   },
   {
-    user: '晓萌', avatar: '萌', avatarBg: 'bg-violet-400', time: '3小时前', shop: '日日顺煲仔饭',
+    user: '晓萌', avatar: '萌', avatarBg: 'bg-violet-400', time: '3小时前',
+    shop: '日日顺煲仔饭',
     text: '煲仔饭锅巴是真的绝！等了将近20分钟，但每一口都是值得的。腊肠蛋黄款是首选，不要点别的',
     img: 'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=600&q=80',
     likes: 36, comments: 14, liked: false, saved: false, tags: ['粤菜', '必吃'],
@@ -37,17 +41,17 @@ const posts = [
 
 const trending = [
   { rank: 1, name: '日日顺煲仔饭', heat: '2.1k 热度', change: '+12%', img: 'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=120&q=80', hot: true },
-  { rank: 2, name: '湘里人家', heat: '1.8k 热度', change: '+5%', img: 'https://images.unsplash.com/photo-1603360946369-dc9bb6258143?w=120&q=80', hot: true },
+  { rank: 2, name: '湘里人家', heat: '1.8k 热度', change: '+5%', img: 'https://images.unsplash.com/photo-1569050467447-ce54b3bbc37d?w=120&q=80', hot: true },
   { rank: 3, name: '绿野轻食', heat: '1.2k 热度', change: '+23%', img: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=120&q=80', hot: false },
   { rank: 4, name: '黄焖鸡米饭', heat: '980 热度', change: '-3%', img: 'https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?w=120&q=80', hot: false },
-  { rank: 5, name: '兰州正宗牛肉面', heat: '870 热度', change: '+8%', img: 'https://images.unsplash.com/photo-1555126634-323283e090fa?w=120&q=80', hot: false },
+  { rank: 5, name: '兰州正宗牛肉面', heat: '870 热度', change: '+8%', img: 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=120&q=80', hot: false },
 ]
 
 const nearbyShops = [
-  { name: '湘里人家', category: '湘菜', distance: '300m', rating: 4.5, reviews: 128, img: 'https://images.unsplash.com/photo-1603360946369-dc9bb6258143?w=400&q=80', open: true },
+  { name: '湘里人家', category: '湘菜', distance: '300m', rating: 4.5, reviews: 128, img: 'https://images.unsplash.com/photo-1569050467447-ce54b3bbc37d?w=400&q=80', open: true },
   { name: '日日顺煲仔饭', category: '粤菜', distance: '150m', rating: 5, reviews: 96, img: 'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=400&q=80', open: true },
   { name: '黄焖鸡米饭', category: '快餐', distance: '80m', rating: 4, reviews: 203, img: 'https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?w=400&q=80', open: true },
-  { name: '兰州正宗牛肉面', category: '面食', distance: '280m', rating: 4, reviews: 77, img: 'https://images.unsplash.com/photo-1555126634-323283e090fa?w=400&q=80', open: false },
+  { name: '兰州正宗牛肉面', category: '面食', distance: '280m', rating: 4, reviews: 77, img: 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=400&q=80', open: false },
 ]
 
 const activities = [
@@ -67,8 +71,10 @@ const activities = [
   },
 ]
 
-function PostCard({ post, onLike, onSave }: {
-  post: typeof posts[0]
+function PostCard({
+  post, onLike, onSave
+}: {
+  post: typeof posts[0] & { likes: number }
   onLike: () => void
   onSave: () => void
 }) {
@@ -100,16 +106,24 @@ function PostCard({ post, onLike, onSave }: {
         </div>
       </div>
       <div className="flex items-center gap-1 px-3 py-2.5">
-        <button onClick={onLike} className={cn('flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all', post.liked ? 'text-rose-500 bg-rose-50' : 'text-muted-foreground hover:bg-secondary')}>
-          <Heart className={cn('w-4 h-4', post.liked && 'fill-rose-500 stroke-none')} />{post.likes}
+        <button
+          onClick={onLike}
+          className={cn('flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all', post.liked ? 'text-rose-500 bg-rose-50' : 'text-muted-foreground hover:bg-secondary')}
+        >
+          <Heart className={cn('w-4 h-4', post.liked && 'fill-rose-500 stroke-none')} />
+          {post.likes}
         </button>
         <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-muted-foreground hover:bg-secondary transition-colors">
-          <MessageCircle className="w-4 h-4" />{post.comments}
+          <MessageCircle className="w-4 h-4" />
+          {post.comments}
         </button>
         <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-muted-foreground hover:bg-secondary transition-colors">
           <Share2 className="w-4 h-4" />
         </button>
-        <button onClick={onSave} className={cn('ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all', post.saved ? 'text-primary bg-accent' : 'text-muted-foreground hover:bg-secondary')}>
+        <button
+          onClick={onSave}
+          className={cn('ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all', post.saved ? 'text-primary bg-accent' : 'text-muted-foreground hover:bg-secondary')}
+        >
           <Bookmark className={cn('w-4 h-4', post.saved && 'fill-primary stroke-none')} />
         </button>
       </div>
@@ -125,10 +139,12 @@ export function DiscoverPage() {
   const [joinedActivities, setJoinedActivities] = useState(activities.map(a => a.joined_me))
 
   function toggleLike(i: number) {
-    setPostStates(prev => prev.map((p, idx) => idx === i ? { ...p, liked: !p.liked, likes: p.liked ? p.likes - 1 : p.likes + 1 } : p))
+    setPostStates(prev => prev.map((p, idx) =>
+      idx === i ? { ...p, liked: !p.liked, likes: p.liked ? p.likes - 1 : p.likes + 1 } : p
+    ))
   }
   function toggleSave(i: number) {
-    setPostStates(prev => prev.map((p, idx) => (idx === i ? { ...p, saved: !p.saved } : p)))
+    setPostStates(prev => prev.map((p, idx) => idx === i ? { ...p, saved: !p.saved } : p))
   }
 
   return (
@@ -158,10 +174,16 @@ export function DiscoverPage() {
       </div>
 
       <div className="max-w-5xl mx-auto px-5 sm:px-8 py-6">
+
         {activeTab === '广场' && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {posts.map((post, i) => (
-              <PostCard key={i} post={{ ...post, liked: postStates[i].liked, saved: postStates[i].saved, likes: postStates[i].likes }} onLike={() => toggleLike(i)} onSave={() => toggleSave(i)} />
+              <PostCard
+                key={i}
+                post={{ ...post, liked: postStates[i].liked, saved: postStates[i].saved, likes: postStates[i].likes }}
+                onLike={() => toggleLike(i)}
+                onSave={() => toggleSave(i)}
+              />
             ))}
           </div>
         )}
@@ -175,7 +197,12 @@ export function DiscoverPage() {
             </div>
             {trending.map(item => (
               <div key={item.rank} className="flex items-center gap-4 bg-card rounded-2xl border border-border px-4 py-3 hover:border-primary/30 transition-colors cursor-pointer">
-                <span className={cn('text-lg font-black w-6 text-center shrink-0', item.rank === 1 ? 'text-amber-500' : item.rank === 2 ? 'text-zinc-400' : item.rank === 3 ? 'text-amber-700' : 'text-muted-foreground')}>{item.rank}</span>
+                <span className={cn(
+                  'text-lg font-black w-6 text-center shrink-0',
+                  item.rank === 1 ? 'text-amber-500' : item.rank === 2 ? 'text-zinc-400' : item.rank === 3 ? 'text-amber-700' : 'text-muted-foreground'
+                )}>
+                  {item.rank}
+                </span>
                 <div className="w-12 h-12 rounded-xl overflow-hidden shrink-0">
                   <img src={item.img} alt={item.name} className="w-full h-full object-cover" />
                 </div>
@@ -190,7 +217,9 @@ export function DiscoverPage() {
                   </div>
                   <p className="text-xs text-muted-foreground mt-0.5">{item.heat}</p>
                 </div>
-                <span className={cn('text-xs font-semibold shrink-0', item.change.startsWith('+') ? 'text-green-600' : 'text-red-400')}>{item.change}</span>
+                <span className={cn('text-xs font-semibold shrink-0', item.change.startsWith('+') ? 'text-green-600' : 'text-red-400')}>
+                  {item.change}
+                </span>
                 <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />
               </div>
             ))}
@@ -205,7 +234,9 @@ export function DiscoverPage() {
                   <img src={shop.img} alt={shop.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
                   <div className="absolute top-2 right-2">
-                    <span className={cn('text-[10px] font-bold px-2 py-0.5 rounded-full', shop.open ? 'bg-green-500 text-white' : 'bg-muted text-muted-foreground')}>{shop.open ? '营业中' : '休息'}</span>
+                    <span className={cn('text-[10px] font-bold px-2 py-0.5 rounded-full', shop.open ? 'bg-green-500 text-white' : 'bg-muted text-muted-foreground')}>
+                      {shop.open ? '营业中' : '休息'}
+                    </span>
                   </div>
                   <div className="absolute bottom-2 left-2 right-2">
                     <p className="text-sm font-bold text-white">{shop.name}</p>
@@ -246,11 +277,15 @@ export function DiscoverPage() {
                   <p className="text-sm text-muted-foreground leading-relaxed mb-4">{act.desc}</p>
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                      <Users className="w-3.5 h-3.5" /><span>{act.joined} 人参与</span>
+                      <Users className="w-3.5 h-3.5" />
+                      <span>{act.joined} 人参与</span>
                     </div>
                     <button
                       onClick={() => setJoinedActivities(prev => prev.map((v, idx) => idx === i ? !v : v))}
-                      className={cn('text-sm font-semibold px-5 py-2 rounded-xl transition-all', joinedActivities[i] ? 'bg-secondary text-muted-foreground' : 'bg-primary text-white hover:opacity-90 active:scale-95')}
+                      className={cn(
+                        'text-sm font-semibold px-5 py-2 rounded-xl transition-all',
+                        joinedActivities[i] ? 'bg-secondary text-muted-foreground' : 'bg-primary text-white hover:opacity-90 active:scale-95'
+                      )}
                     >
                       {joinedActivities[i] ? '已参与' : '立即参与'}
                     </button>
@@ -262,6 +297,9 @@ export function DiscoverPage() {
               <Camera className="w-8 h-8 opacity-40" />
               <p className="text-sm font-medium">更多活动即将上线</p>
               <p className="text-xs">关注后第一时间通知你</p>
+              <button className="mt-2 text-xs text-primary font-semibold bg-primary/10 hover:bg-primary/20 px-4 py-1.5 rounded-full transition-colors">
+                开启通知
+              </button>
             </div>
           </div>
         )}

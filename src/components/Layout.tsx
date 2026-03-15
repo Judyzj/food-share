@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils'
 const navItems = [
   { path: '/', label: '首页' },
   { path: '/discover', label: '发现' },
+  { path: '/discover', label: '附近' },
 ]
 
 export function Layout() {
@@ -17,16 +18,21 @@ export function Layout() {
       {!isDetail && (
         <header className="sticky top-0 z-50 w-full bg-card/90 backdrop-blur-md border-b border-border">
           <div className="max-w-5xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
+            {/* Logo */}
             <div
-              className="flex items-center gap-2 shrink-0 cursor-pointer"
+              className="flex items-center gap-2.5 shrink-0 cursor-pointer group"
               onClick={() => navigate('/')}
             >
-              <div className="w-8 h-8 rounded-xl bg-primary flex items-center justify-center">
-                <MapPin className="w-4 h-4 text-primary-foreground" strokeWidth={2.5} />
+              <div className="w-9 h-9 rounded-2xl bg-primary flex items-center justify-center shadow-sm shadow-primary/30 group-hover:shadow-primary/50 transition-shadow">
+                <MapPin className="w-4.5 h-4.5 text-primary-foreground" strokeWidth={2.5} fill="rgba(255,255,255,0.25)" />
               </div>
-              <span className="text-lg font-bold text-foreground tracking-tight">去哪吃</span>
+              <div className="flex flex-col leading-none">
+                <span className="text-base font-black text-foreground tracking-tight">去哪吃</span>
+                <span className="text-[10px] text-primary font-medium tracking-widest">AI 美食助手</span>
+              </div>
             </div>
 
+            {/* Center nav */}
             <nav className="hidden md:flex items-center gap-1">
               {navItems.map(item => {
                 const active = item.path === '/'
@@ -34,11 +40,11 @@ export function Layout() {
                   : location.pathname.startsWith(item.path)
                 return (
                   <button
-                    key={item.path}
+                    key={item.label}
                     onClick={() => navigate(item.path)}
                     className={cn(
                       'px-4 py-2 rounded-lg text-sm font-medium transition-colors',
-                      active
+                      active && item.label === (location.pathname === '/' ? '首页' : location.pathname.startsWith('/discover') ? '发现' : '')
                         ? 'bg-accent text-accent-foreground'
                         : 'text-muted-foreground hover:text-foreground hover:bg-secondary'
                     )}
@@ -49,13 +55,26 @@ export function Layout() {
               })}
             </nav>
 
+            {/* Right actions */}
             <div className="flex items-center gap-2">
+              <button
+                className="w-9 h-9 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+                aria-label="搜索"
+              >
+                <Search className="w-[18px] h-[18px]" />
+              </button>
               <button
                 onClick={() => navigate('/chat')}
                 className="w-9 h-9 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
                 aria-label="AI 聊聊"
               >
                 <MessageCircle className="w-[18px] h-[18px]" />
+              </button>
+              <button
+                className="w-9 h-9 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+                aria-label="通知"
+              >
+                <Bell className="w-[18px] h-[18px]" />
               </button>
               <div className="w-px h-5 bg-border mx-1" />
               <button
@@ -65,7 +84,7 @@ export function Layout() {
                 <div className="w-7 h-7 rounded-full bg-primary flex items-center justify-center">
                   <User className="w-3.5 h-3.5 text-primary-foreground" />
                 </div>
-                <span className="text-sm font-medium text-foreground hidden sm:block">我的</span>
+                <span className="text-sm font-medium text-foreground hidden sm:block">小陈</span>
               </button>
             </div>
           </div>

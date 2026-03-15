@@ -1,38 +1,76 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Send, Sparkles, Users, MapPin, Star, Clock, ChevronRight, Heart } from 'lucide-react'
-import { restaurants } from '@/data/restaurants'
+import {
+  Send, Sparkles, Users, ChevronRight, Heart,
+  MapPin, Star, Clock, Zap, Flame, Coins, Moon, Leaf
+} from 'lucide-react'
 import { getProfile, getActiveUser, setActiveUser, clearNewUserData } from '@/lib/profileStore'
 import { cn } from '@/lib/utils'
 
-const quickTags = ['赶时间', '想吃辣', '15块搞定', '深夜放毒', '吃得健康', '不想排队']
+const quickTags = [
+  { label: '赶时间', icon: Clock },
+  { label: '想吃辣', icon: Flame },
+  { label: '15块搞定', icon: Coins },
+  { label: '深夜放荒', icon: Moon },
+  { label: '吃得健康', icon: Leaf },
+  { label: '不想排队', icon: Zap },
+]
 
-function RestaurantCard({ restaurant, school }: { restaurant: typeof restaurants[0]; school: string }) {
+const mockRestaurants = [
+  {
+    id: 'r01',
+    name: '湘里人家',
+    dish: '辣椒炒肉',
+    price: 18,
+    distance: '300m',
+    rating: 4.8,
+    time: '约15分钟',
+    aiReason: '你最近常去，辣椒炒肉是你的最爱——考试周来份 comfort food 吧',
+    imageUrl: 'https://images.unsplash.com/photo-1603360946369-dc9bb6258143?w=400&q=80',
+    tags: ['辣味', '家常菜'],
+    liked: false,
+  },
+  {
+    id: 'r05',
+    name: '日日顺煲仔饭',
+    dish: '腊味煲仔饭',
+    price: 22,
+    distance: '150m',
+    rating: 4.6,
+    time: '约10分钟',
+    aiReason: '上次你给了满分好评，"锅巴真的绝"——距上次已经 9 天了',
+    imageUrl: 'https://images.unsplash.com/photo-1569050467447-ce54b3bbc37d?w=400&q=80',
+    tags: ['粤式', '煲仔饭'],
+    liked: true,
+  },
+  {
+    id: 'r28',
+    name: '重庆小面',
+    dish: '豌杂面',
+    price: 12,
+    distance: '280m',
+    rating: 4.5,
+    time: '约8分钟',
+    aiReason: '你说过豌杂面 YYDS，今天中午去刚好不用排队',
+    imageUrl: 'https://images.unsplash.com/photo-1555126634-323283e090fa?w=400&q=80',
+    tags: ['面食', '麻辣'],
+    liked: false,
+  },
+]
+
+function RestaurantCard({ restaurant }: { restaurant: typeof mockRestaurants[0] }) {
   const navigate = useNavigate()
-  const [liked, setLiked] = useState(false)
-  const avg = (
-    (restaurant.ratings.taste + restaurant.ratings.portion + restaurant.ratings.value +
-      restaurant.ratings.speed + restaurant.ratings.environment) / 5
-  ).toFixed(1)
-
-  const aiReasons: Record<string, string> = {
-    r01: '你最近常去的奶茶店，下午来一杯正好',
-    r02: '赶时间首选——出餐快、价格实惠',
-    r03: '经典快餐，便宜大碗不踩雷',
-    r04: '煲仔饭锅巴一绝，距上次去已经好几天了',
-    r05: '麻辣烫自选搭配，适合想吃辣的你',
-    r06: '面条分量足，汤头正宗',
-  }
+  const [liked, setLiked] = useState(restaurant.liked)
 
   return (
     <article
       onClick={() => navigate(`/restaurant/${restaurant.id}`)}
       className="group bg-card rounded-2xl border border-border overflow-hidden hover:border-primary/30 hover:shadow-md transition-all cursor-pointer"
     >
-      <div className="flex gap-0">
+      <div className="flex">
         <div className="relative w-28 sm:w-36 shrink-0 overflow-hidden">
           <img
-            src={restaurant.image}
+            src={restaurant.imageUrl}
             alt={restaurant.name}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
             style={{ aspectRatio: '1/1' }}
@@ -40,6 +78,7 @@ function RestaurantCard({ restaurant, school }: { restaurant: typeof restaurants
           <button
             onClick={e => { e.stopPropagation(); setLiked(!liked) }}
             className="absolute top-2 right-2 w-7 h-7 rounded-full bg-card/80 backdrop-blur-sm flex items-center justify-center transition-colors hover:bg-card"
+            aria-label={liked ? '取消收藏' : '收藏'}
           >
             <Heart className={cn('w-3.5 h-3.5 transition-colors', liked ? 'fill-primary text-primary' : 'text-muted-foreground')} />
           </button>
@@ -52,29 +91,22 @@ function RestaurantCard({ restaurant, school }: { restaurant: typeof restaurants
               <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0 mt-0.5 group-hover:text-primary transition-colors" />
             </div>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground mb-2">
-              <span className="font-medium text-foreground">{restaurant.cuisine}</span>
-              <span className="font-semibold text-primary">¥{restaurant.avgPrice}</span>
-              <span className="flex items-center gap-1">
-                <MapPin className="w-3 h-3" />
-                {restaurant.distance[school]}
-              </span>
-              <span className="flex items-center gap-1">
-                <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
-                {avg}
-              </span>
+              <span className="font-medium text-foreground">{restaurant.dish}</span>
+              <span className="font-semibold text-primary">¥{restaurant.price}</span>
+              <span className="flex items-center gap-1"><MapPin className="w-3 h-3" />{restaurant.distance}</span>
+              <span className="flex items-center gap-1"><Star className="w-3 h-3 fill-amber-400 text-amber-400" />{restaurant.rating}</span>
+              <span className="flex items-center gap-1"><Clock className="w-3 h-3" />{restaurant.time}</span>
             </div>
             <div className="flex gap-1.5 flex-wrap mb-2">
-              {restaurant.tags.slice(0, 3).map(tag => (
+              {restaurant.tags.map(tag => (
                 <span key={tag} className="px-2 py-0.5 rounded-full bg-secondary text-xs text-secondary-foreground">{tag}</span>
               ))}
             </div>
           </div>
-          {aiReasons[restaurant.id] && (
-            <div className="flex items-start gap-1.5 bg-accent rounded-xl px-3 py-2">
-              <Sparkles className="w-3 h-3 text-primary mt-0.5 shrink-0" />
-              <p className="text-xs text-accent-foreground leading-relaxed">{aiReasons[restaurant.id]}</p>
-            </div>
-          )}
+          <div className="flex items-start gap-1.5 bg-accent rounded-xl px-3 py-2">
+            <Sparkles className="w-3 h-3 text-primary mt-0.5 shrink-0" />
+            <p className="text-xs text-accent-foreground leading-relaxed">{restaurant.aiReason}</p>
+          </div>
         </div>
       </div>
     </article>
@@ -86,17 +118,18 @@ export function HomePage() {
   const profile = getProfile()
   const activeUser = getActiveUser()
   const [input, setInput] = useState('')
-  const school = profile.school || 'sysu'
+  const [activeTag, setActiveTag] = useState<string | null>(null)
 
-  const topRestaurants = restaurants.slice(0, 6)
-
-  const handleSend = () => {
-    if (!input.trim()) return
-    navigate(`/chat?q=${encodeURIComponent(input.trim())}`)
+  const handleSend = (text?: string) => {
+    const q = (text ?? input).trim()
+    if (!q) return
+    navigate(`/chat?q=${encodeURIComponent(q)}`)
   }
 
   const handleTagClick = (tag: string) => {
-    navigate(`/chat?q=${encodeURIComponent(tag)}`)
+    const next = activeTag === tag ? null : tag
+    setActiveTag(next)
+    setInput(next ?? '')
   }
 
   const handleSwitchUser = () => {
@@ -120,11 +153,11 @@ export function HomePage() {
 
   return (
     <div>
-      {/* Hero Section */}
-      <section className="w-full max-w-5xl mx-auto px-4 sm:px-6 pt-8 pb-6">
-        <div className="mb-6">
+      {/* Hero */}
+      <section className="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-6">
+        <div className="mb-7">
           <div className="flex items-center justify-between">
-            <p className="text-sm text-muted-foreground mb-1 font-medium">
+            <p className="text-sm text-muted-foreground mb-1">
               {greeting()}，{profile.name || '同学'}
             </p>
             <button
@@ -138,91 +171,94 @@ export function HomePage() {
             今天想吃点{' '}
             <span className="text-primary">什么</span>？
           </h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {profile.name ? 'AI 已记住你的口味偏好，为你量身推荐' : '告诉 AI 你想吃什么，它帮你挑'}
+          <p className="mt-2 text-xs text-muted-foreground/70 font-normal">
+            {profile.name ? '已记住你的口味偏好，为你量身推荐' : '告诉 AI 你想吃什么，它帮你挑'}
           </p>
         </div>
 
-        {/* Unified Chat Zone */}
-        <div className="bg-card rounded-3xl border border-border shadow-sm overflow-hidden">
-          <div className="px-5 sm:px-6 pt-5">
-            <textarea
-              className="w-full resize-none text-[15px] text-foreground bg-transparent placeholder:text-muted-foreground focus:outline-none leading-relaxed"
-              placeholder="描述你想吃的，比如「想吃辣的，预算 15 元，走路 10 分钟内到」"
-              rows={4}
-              value={input}
-              onChange={e => setInput(e.target.value)}
-              onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend() } }}
-            />
+        {/* Quick tags — above input */}
+        <div className="flex flex-wrap gap-2 mb-3">
+          {quickTags.map(({ label, icon: Icon }) => (
+            <button
+              key={label}
+              onClick={() => handleTagClick(label)}
+              className={cn(
+                'flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-medium transition-all border',
+                activeTag === label
+                  ? 'bg-primary text-primary-foreground border-primary shadow-sm shadow-primary/20'
+                  : 'bg-card text-secondary-foreground border-border hover:border-primary/50 hover:text-primary'
+              )}
+            >
+              <Icon className="w-3.5 h-3.5" />
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {/* Input box */}
+        <div className="relative bg-card rounded-2xl border border-border shadow-sm overflow-hidden mb-3">
+          <textarea
+            className="w-full resize-none px-5 pt-4 pb-12 text-sm text-foreground bg-transparent placeholder:text-muted-foreground focus:outline-none leading-relaxed"
+            placeholder="或者直接告诉我，比如「想吃辣的，预算15元，步行10分钟内」"
+            rows={2}
+            value={input}
+            onChange={e => {
+              setInput(e.target.value)
+              if (!e.target.value) setActiveTag(null)
+            }}
+            onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend() } }}
+          />
+          <div className="absolute bottom-0 left-0 right-0 px-4 pb-3 flex items-center justify-between">
+            <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <Sparkles className="w-3 h-3 text-primary" />
+              <span>AI 对话 · 越聊越懂你</span>
+            </div>
+            <button
+              onClick={() => handleSend()}
+              className={cn(
+                'flex items-center gap-1.5 px-4 py-1.5 rounded-xl text-sm font-medium transition-all',
+                input.trim()
+                  ? 'bg-primary text-primary-foreground shadow-sm hover:opacity-90'
+                  : 'bg-secondary text-muted-foreground'
+              )}
+            >
+              <Send className="w-3.5 h-3.5" />
+              发送
+            </button>
           </div>
+        </div>
 
-          <div className="px-5 sm:px-6 pb-4 space-y-3">
-            {/* Quick starters — inside the chat card */}
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                onClick={() => navigate('/chat?q=随便，帮我决定今天吃什么')}
-                className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-accent/60 hover:bg-accent transition-colors text-left group"
-              >
-                <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 group-hover:bg-primary/15 transition-colors">
-                  <Sparkles className="w-3.5 h-3.5 text-primary" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-xs font-semibold text-foreground leading-snug">随便，帮我决定</p>
-                  <p className="text-[11px] text-muted-foreground">AI 推荐最合适的 1 家</p>
-                </div>
-              </button>
-              <button
-                onClick={() => navigate('/chat?q=和朋友聚餐，帮我们选个大家都满意的')}
-                className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-accent/60 hover:bg-accent transition-colors text-left group"
-              >
-                <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 group-hover:bg-primary/15 transition-colors">
-                  <Users className="w-3.5 h-3.5 text-primary" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-xs font-semibold text-foreground leading-snug">宿舍组局，一起选</p>
-                  <p className="text-[11px] text-muted-foreground">发起群体决策</p>
-                </div>
-              </button>
+        {/* Quick action cards */}
+        <div className="grid grid-cols-2 gap-3">
+          <button
+            onClick={() => handleSend('随便，帮我决定今天吃什么')}
+            className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-card border border-border hover:border-primary/40 hover:bg-accent/60 transition-all text-left group"
+          >
+            <div className="w-8 h-8 rounded-xl bg-primary/10 flex items-center justify-center shrink-0 group-hover:bg-primary/20 transition-colors">
+              <Sparkles className="w-4 h-4 text-primary" />
             </div>
-
-            {/* Quick tags */}
-            <div className="flex flex-wrap gap-1.5">
-              {quickTags.map(tag => (
-                <button
-                  key={tag}
-                  onClick={() => handleTagClick(tag)}
-                  className="px-2.5 py-1 rounded-full bg-secondary text-[11px] font-medium text-secondary-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
-                >
-                  {tag}
-                </button>
-              ))}
+            <div>
+              <p className="text-sm font-semibold text-foreground leading-tight">随便，帮我决定</p>
+              <p className="text-[11px] text-muted-foreground mt-0.5">AI 直接给你推 1 家</p>
             </div>
-
-            {/* Bottom bar */}
-            <div className="flex items-center justify-between pt-1 border-t border-border/60">
-              <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                <Sparkles className="w-3.5 h-3.5 text-primary" />
-                <span>AI 对话 · 越聊越懂你</span>
-              </div>
-              <button
-                onClick={handleSend}
-                className={cn(
-                  'flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium transition-all',
-                  input.trim()
-                    ? 'bg-primary text-primary-foreground shadow-sm hover:opacity-90'
-                    : 'bg-secondary text-muted-foreground'
-                )}
-              >
-                <Send className="w-3.5 h-3.5" />
-                发送
-              </button>
+          </button>
+          <button
+            onClick={() => handleSend('和朋友聚餐，帮我们选个大家都满意的')}
+            className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-card border border-border hover:border-primary/40 hover:bg-accent/60 transition-all text-left group"
+          >
+            <div className="w-8 h-8 rounded-xl bg-primary/10 flex items-center justify-center shrink-0 group-hover:bg-primary/20 transition-colors">
+              <Users className="w-4 h-4 text-primary" />
             </div>
-          </div>
+            <div>
+              <p className="text-sm font-semibold text-foreground leading-tight">叫上舍友一起</p>
+              <p className="text-[11px] text-muted-foreground mt-0.5">兼顾所有人口味</p>
+            </div>
+          </button>
         </div>
       </section>
 
-      {/* Restaurant List */}
-      <section className="w-full max-w-5xl mx-auto px-4 sm:px-6 pb-10">
+      {/* Restaurant list */}
+      <section className="w-full max-w-6xl mx-auto px-4 sm:px-6 pb-10">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-primary" />
@@ -236,10 +272,9 @@ export function HomePage() {
             <ChevronRight className="w-3.5 h-3.5" />
           </button>
         </div>
-
         <div className="flex flex-col gap-3">
-          {topRestaurants.map(r => (
-            <RestaurantCard key={r.id} restaurant={r} school={school} />
+          {mockRestaurants.map(r => (
+            <RestaurantCard key={r.id} restaurant={r} />
           ))}
         </div>
       </section>

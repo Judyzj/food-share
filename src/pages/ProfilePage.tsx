@@ -2,58 +2,111 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   ArrowLeft, MapPin, Star, ChevronRight, Ban, X,
-  Camera, Flame, TrendingUp, Leaf,
-  Calendar, ChevronDown, MessageCircle, Users, Heart, Utensils
+  Check, Flame, Leaf, TrendingUp, Calendar, Trophy,
+  ChevronDown, ChevronUp, Heart, PenLine, Camera, MessageCircle
 } from 'lucide-react'
-import { getProfile, getActiveUser } from '@/lib/profileStore'
-import { restaurants } from '@/data/restaurants'
 import { cn } from '@/lib/utils'
+import { getProfile, getActiveUser } from '@/lib/profileStore'
 
-const healthInsights = [
-  { icon: Flame, label: '重口味偏多', sub: '近两周辣食占比 70%，偶尔换换清淡？', color: 'text-orange-500', bg: 'bg-orange-50' },
-  { icon: Leaf, label: '蔬菜摄入偏少', sub: '上周没有记录到蔬菜为主的餐厅', color: 'text-green-600', bg: 'bg-green-50' },
-  { icon: TrendingUp, label: '外出频率稳定', sub: '连续 4 周每周 6-8 次，保持得不错', color: 'text-blue-500', bg: 'bg-blue-50' },
-]
+/* ─── types ─── */
+interface Visit {
+  name: string
+  category: string
+  note: string
+  rating: number
+  date: string
+  checkins: number
+  img: string
+  reviewed?: boolean
+}
 
-const linkedFriends = [
+/* ─── mock data ─── */
+const myProfile = {
+  name: '小陈',
+  avatar: '陈',
+  tagline: '无辣不欢 · 煲仔饭真爱粉',
+  avoidList: ['海鲜过敏', '日料'],
+  points: 480,
+  stamps: 6,
+  stampsTotal: 8,
+  stats: [
+    { label: '吃过', value: '23' },
+    { label: '本月', value: '7' },
+    { label: '点评', value: '12' },
+  ],
+  recentVisits: [
+    { name: '湘里人家', category: '湘菜', note: '辣椒炒肉一如既往，但今天有点咸', rating: 4.5, date: '03/12', checkins: 2, img: 'https://images.unsplash.com/photo-1569050467447-ce54b3bbc37d?w=400&q=80', reviewed: true },
+    { name: '日日顺煲仔饭', category: '粤菜·煲仔饭', note: '锅巴真的绝！等了 20 分钟但值了', rating: 5, date: '03/11', checkins: 2, img: 'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=400&q=80', reviewed: true },
+    { name: '黄焖鸡米饭', category: '快餐', note: '赶时间的选择', rating: 4, date: '03/10', checkins: 1, img: 'https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?w=400&q=80', reviewed: false },
+    { name: '兰州正宗牛肉面', category: '面食', note: '汤头不错但面少了点', rating: 4, date: '03/09', checkins: 1, img: 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=400&q=80', reviewed: false },
+    { name: '螺蛳粉', category: '粉面', note: '加辣加臭，爽！', rating: 4.5, date: '03/08', checkins: 1, img: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?w=400&q=80', reviewed: true },
+    { name: '麻辣香锅', category: '快餐', note: '和室友一起，中辣刚好', rating: 4, date: '03/07', checkins: 1, img: 'https://images.unsplash.com/photo-1563245372-f21724e3856d?w=400&q=80', reviewed: false },
+  ] as Visit[],
+}
+
+const memory = {
+  month: '2026年3月',
+  topShop: '日日顺煲仔饭',
+  topImg: 'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=800&q=80',
+  count: 7,
+  highlight: '"锅巴真的绝！等了 20 分钟但值了"',
+  summary: '这个月你最爱日日顺，连续打卡 2 次。辣椒炒肉还是你的心头好，但近期口味偏重，偶尔换清淡会更好。',
+  healthNote: '辣食占比偏高，建议下周穿插一次轻食或蔬菜为主的餐厅。',
+}
+
+const friends = [
   {
     name: '阿雪', avatar: '雪', avatarBg: 'bg-rose-400', relation: '舍友',
-    tagline: '清淡健康 · 轻食探索家',
-    spice: '完全不吃辣', budget: '20-35元',
-    avoidList: ['辣（完全不吃）', '重油'],
-    preferred: ['轻食', '日料', '沙拉'],
-    recentFav: '绿野仙踪轻食',
+    tagline: '清淡健康 · 不吃辣',
+    avoid: ['辣', '重油'],
+    recentVisits: [
+      { name: '绿野仙踪轻食', img: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=200&q=80', rating: 4.8 },
+      { name: '沙拉星球', img: 'https://images.unsplash.com/photo-1540420773420-3366772f4999?w=200&q=80', rating: 4 },
+    ],
+    compat: '下次一起吃，去哪吃会自动兼顾你们俩的口味。',
   },
   {
-    name: '大壮', avatar: '壮', avatarBg: 'bg-green-500', relation: '同班',
+    name: '大壮', avatar: '壮', avatarBg: 'bg-sky-500', relation: '同班',
     tagline: '大碗宽面 · 碳水狂魔',
-    spice: '中辣', budget: '12-20元',
-    avoidList: ['甜食'],
-    preferred: ['面食', '快餐', '烧烤'],
-    recentFav: '兰州正宗牛肉面',
+    avoid: ['甜食'],
+    recentVisits: [
+      { name: '兰州正宗牛肉面', img: 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=200&q=80', rating: 4 },
+      { name: '麻辣香锅', img: 'https://images.unsplash.com/photo-1563245372-f21724e3856d?w=200&q=80', rating: 4.5 },
+    ],
+    compat: '和大壮一起去，重口味都满足，推荐周边麻辣馆子。',
   },
 ]
 
-function SectionTitle({ children, action, onAction }: { children: React.ReactNode; action?: string; onAction?: () => void }) {
+const coupons = [
+  { shop: '日日顺煲仔饭', desc: '消费满 25 减 5 元', tag: '专属', expire: '3/20 到期', used: false, img: 'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=300&q=80' },
+  { shop: '辣婆婆冒菜', desc: '新店开业 8 折优惠', tag: '新店', expire: '3/18 到期', used: false, img: 'https://images.unsplash.com/photo-1563245372-f21724e3856d?w=300&q=80' },
+  { shop: '湘里人家', desc: '老顾客专属 9 折', tag: '常客', expire: '3/25 到期', used: true, img: 'https://images.unsplash.com/photo-1569050467447-ce54b3bbc37d?w=300&q=80' },
+]
+
+const healthInsights = [
+  { icon: Flame, label: '重口味偏多', sub: '近两周辣食占比 70%', color: 'text-orange-500', bg: 'bg-orange-50', border: 'border-orange-100' },
+  { icon: Leaf, label: '蔬菜摄入偏少', sub: '上周无蔬菜为主的记录', color: 'text-emerald-600', bg: 'bg-emerald-50', border: 'border-emerald-100' },
+  { icon: TrendingUp, label: '外出频率稳定', sub: '连续 4 周每周 6–8 次', color: 'text-blue-500', bg: 'bg-blue-50', border: 'border-blue-100' },
+]
+
+/* ─── helpers ─── */
+function StarRating({ rating, size = 'sm' }: { rating: number; size?: 'sm' | 'md' }) {
   return (
-    <div className="flex items-baseline justify-between mb-5">
-      <h2 className="text-base font-bold text-foreground tracking-tight">{children}</h2>
-      {action && (
-        <button onClick={onAction} className="text-xs text-primary font-medium flex items-center gap-0.5 hover:underline">
-          {action} <ChevronRight className="w-3.5 h-3.5" />
-        </button>
-      )}
-    </div>
+    <span className={cn('flex items-center gap-0.5 font-semibold text-primary', size === 'md' ? 'text-sm' : 'text-xs')}>
+      <Star className={cn('fill-primary stroke-none', size === 'md' ? 'w-3.5 h-3.5' : 'w-3 h-3')} />
+      {rating}
+    </span>
   )
 }
 
-function FriendSheet({ friend, onClose }: { friend: typeof linkedFriends[0]; onClose: () => void }) {
+/* ─── Friend Sheet ─── */
+function FriendSheet({ friend, onClose }: { friend: typeof friends[0]; onClose: () => void }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center">
-      <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative w-full max-w-md bg-card rounded-t-3xl md:rounded-3xl shadow-2xl overflow-hidden">
-        <div className="flex justify-center pt-3 pb-1 md:hidden">
-          <div className="w-9 h-1 rounded-full bg-border" />
+    <div className="fixed inset-0 z-50 flex items-end justify-center">
+      <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
+      <div className="relative w-full max-w-lg bg-card rounded-t-3xl shadow-2xl overflow-hidden mx-auto">
+        <div className="flex justify-center pt-3 pb-0">
+          <div className="w-10 h-1 rounded-full bg-border" />
         </div>
         <div className="px-6 pb-8 pt-4">
           <div className="flex items-center justify-between mb-5">
@@ -63,7 +116,7 @@ function FriendSheet({ friend, onClose }: { friend: typeof linkedFriends[0]; onC
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-base font-bold text-foreground">{friend.name}</span>
+                  <span className="text-base font-bold">{friend.name}</span>
                   <span className="text-xs text-muted-foreground bg-secondary px-2 py-0.5 rounded-full">{friend.relation}</span>
                 </div>
                 <p className="text-xs text-muted-foreground mt-0.5">{friend.tagline}</p>
@@ -73,48 +126,27 @@ function FriendSheet({ friend, onClose }: { friend: typeof linkedFriends[0]; onC
               <X className="w-3.5 h-3.5 text-muted-foreground" />
             </button>
           </div>
-
-          <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-3">
-              <div className="bg-secondary rounded-xl px-3 py-2.5 text-center">
-                <p className="text-[11px] text-muted-foreground">辣度</p>
-                <p className="text-xs font-semibold text-foreground mt-0.5">{friend.spice}</p>
-              </div>
-              <div className="bg-secondary rounded-xl px-3 py-2.5 text-center">
-                <p className="text-[11px] text-muted-foreground">预算</p>
-                <p className="text-xs font-semibold text-foreground mt-0.5">{friend.budget}</p>
-              </div>
-            </div>
-
-            <div>
-              <p className="text-xs font-semibold text-foreground mb-2">忌口</p>
-              <div className="flex flex-wrap gap-2">
-                {friend.avoidList.map(a => (
-                  <span key={a} className="flex items-center gap-1 text-xs bg-red-50 text-red-500 border border-red-100 px-2.5 py-1 rounded-full">
-                    <Ban className="w-3 h-3" />{a}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <p className="text-xs font-semibold text-foreground mb-2">偏好菜系</p>
-              <div className="flex flex-wrap gap-2">
-                {friend.preferred.map(c => (
-                  <span key={c} className="px-2.5 py-1 bg-accent text-accent-foreground rounded-full text-xs font-medium">{c}</span>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <p className="text-xs font-semibold text-foreground mb-2">最近最爱</p>
-              <p className="text-xs text-muted-foreground">{friend.recentFav}</p>
-            </div>
+          <div className="flex gap-2 mb-5">
+            {friend.avoid.map(a => (
+              <span key={a} className="flex items-center gap-1 text-xs bg-red-50 text-red-500 border border-red-100 px-2.5 py-1 rounded-full">
+                <Ban className="w-3 h-3" />{a}
+              </span>
+            ))}
           </div>
-
-          <div className="mt-5 bg-accent/50 rounded-2xl px-4 py-3 text-xs text-foreground/70 leading-relaxed border border-primary/10">
-            <Heart className="w-3.5 h-3.5 text-primary inline mr-1" />
-            下次和{friend.name}一起吃，去哪吃会自动兼顾两人口味，推荐你们都满意的店。
+          <div className="flex gap-3 mb-5">
+            {friend.recentVisits.map(r => (
+              <div key={r.name} className="flex-1 rounded-2xl overflow-hidden border border-border">
+                <img src={r.img} alt={r.name} className="w-full h-24 object-cover" />
+                <div className="px-3 py-2 flex items-center justify-between">
+                  <p className="text-xs font-semibold truncate flex-1">{r.name}</p>
+                  <StarRating rating={r.rating} />
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="bg-accent/60 rounded-2xl px-4 py-3 text-xs text-foreground/70 leading-relaxed border border-primary/10 flex items-start gap-2">
+            <Heart className="w-3.5 h-3.5 text-primary shrink-0 mt-0.5" />
+            {friend.compat}
           </div>
         </div>
       </div>
@@ -122,15 +154,78 @@ function FriendSheet({ friend, onClose }: { friend: typeof linkedFriends[0]; onC
   )
 }
 
+/* ─── Review Modal ─── */
+function ReviewModal({ visit, onClose, onSubmit }: { visit: Visit; onClose: () => void; onSubmit: (note: string) => void }) {
+  const [text, setText] = useState('')
+  const [rating, setRating] = useState(visit.rating)
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center">
+      <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
+      <div className="relative w-full max-w-lg bg-card rounded-t-3xl shadow-2xl mx-auto">
+        <div className="flex justify-center pt-3">
+          <div className="w-10 h-1 rounded-full bg-border" />
+        </div>
+        <div className="px-6 pb-8 pt-4">
+          <div className="flex items-center gap-3 mb-5">
+            <img src={visit.img} alt={visit.name} className="w-12 h-12 rounded-xl object-cover" />
+            <div>
+              <p className="font-bold text-sm">{visit.name}</p>
+              <p className="text-xs text-muted-foreground">{visit.category} · {visit.date}</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-1 mb-4">
+            {[1, 2, 3, 4, 5].map(s => (
+              <button key={s} onClick={() => setRating(s)}>
+                <Star className={cn('w-6 h-6 transition-colors', s <= rating ? 'fill-primary stroke-none' : 'stroke-muted-foreground fill-none')} />
+              </button>
+            ))}
+            <span className="ml-2 text-sm text-muted-foreground">{rating} 分</span>
+          </div>
+          <textarea
+            value={text}
+            onChange={e => setText(e.target.value)}
+            placeholder="今天吃得怎么样？写下来，帮未来的你做决定……"
+            className="w-full h-28 resize-none rounded-2xl bg-secondary border border-border px-4 py-3 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 leading-relaxed"
+          />
+          <div className="flex items-center justify-between mt-2 mb-4">
+            <span className="text-xs text-muted-foreground">写点评得 +10 积分</span>
+            <span className="text-xs text-muted-foreground">{text.length}/200</span>
+          </div>
+          <button
+            onClick={() => { if (text.trim()) onSubmit(text) }}
+            disabled={!text.trim()}
+            className={cn(
+              'w-full py-3 rounded-2xl text-sm font-bold transition-all',
+              text.trim() ? 'bg-primary text-white hover:opacity-90 active:scale-[0.98]' : 'bg-muted text-muted-foreground cursor-not-allowed'
+            )}
+          >
+            发布点评
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/* ─── main ─── */
 export function ProfilePage() {
   const navigate = useNavigate()
   const profile = getProfile()
   const activeUser = getActiveUser()
   const hasProfile = !!profile.name
-  const [expandMemory, setExpandMemory] = useState<number | null>(0)
-  const [selectedFriend, setSelectedFriend] = useState<typeof linkedFriends[0] | null>(null)
 
-  if (!hasProfile) {
+  const [activeFriend, setActiveFriend] = useState<typeof friends[0] | null>(null)
+  const [claimedCoupons, setClaimedCoupons] = useState<Record<number, boolean>>({})
+  const [showAllVisits, setShowAllVisits] = useState(false)
+  const [reviewTarget, setReviewTarget] = useState<Visit | null>(null)
+  const [reviewedMap, setReviewedMap] = useState<Record<string, string>>({})
+  const [memoryExpanded, setMemoryExpanded] = useState(false)
+  const [activeStat, setActiveStat] = useState<string | null>(null)
+
+  const p = myProfile
+  const visibleVisits = showAllVisits ? p.recentVisits : p.recentVisits.slice(0, 4)
+
+  if (!hasProfile && activeUser === 'new') {
     return (
       <div className="min-h-screen bg-background">
         <div className="sticky top-0 z-40 bg-background/90 backdrop-blur-md border-b border-border">
@@ -157,311 +252,351 @@ export function ProfilePage() {
     )
   }
 
-  const visitImages = profile.visitHistory
-    .map(v => restaurants.find(r => r.id === v.restaurantId))
-    .filter(Boolean)
-    .slice(0, 4)
-
-  const stats = [
-    { label: '去过', value: String(new Set(profile.visitHistory.map(v => v.restaurantId)).size) },
-    { label: '本月', value: String(profile.visitHistory.filter(v => v.date.startsWith('2026-03')).length) },
-    { label: '对话', value: String(profile.conversationCount || 0) },
-  ]
-
-  // Compute dining memory data
-  const visitCounts: Record<string, { name: string; count: number; img: string }> = {}
-  profile.visitHistory.forEach(v => {
-    if (!visitCounts[v.restaurantId]) {
-      const r = restaurants.find(x => x.id === v.restaurantId)
-      visitCounts[v.restaurantId] = { name: v.restaurantName, count: 0, img: r?.image || '' }
-    }
-    visitCounts[v.restaurantId].count++
-  })
-  const topVisited = Object.values(visitCounts).sort((a, b) => b.count - a.count).slice(0, 5)
-  const maxCount = topVisited[0]?.count || 1
-
-  const cuisineCounts: Record<string, number> = {}
-  profile.visitHistory.forEach(v => {
-    const r = restaurants.find(x => x.id === v.restaurantId)
-    if (r) {
-      const cuisine = r.cuisine.split('·')[0]
-      cuisineCounts[cuisine] = (cuisineCounts[cuisine] || 0) + 1
-    }
-  })
-  const topCuisines = Object.entries(cuisineCounts).sort((a, b) => b[1] - a[1]).slice(0, 4)
-  const totalVisits = profile.visitHistory.length
-
-  const avgRating = totalVisits > 0
-    ? (profile.visitHistory.reduce((s, v) => s + v.rating, 0) / totalVisits).toFixed(1)
-    : '—'
-
-  const spicyIds = new Set(restaurants.filter(r => ['湘菜', '川菜', '麻辣烫', '麻辣香锅'].some(c => r.cuisine.includes(c))).map(r => r.id))
-  const spicyRatio = totalVisits > 0
-    ? Math.round((profile.visitHistory.filter(v => spicyIds.has(v.restaurantId)).length / totalVisits) * 100)
-    : 0
-
-  const memoryMonths = [
-    {
-      month: '2026年3月',
-      totalMeals: totalVisits,
-      avgScore: avgRating,
-      spicyPct: spicyRatio,
-      topShop: topVisited[0]?.name || '',
-      topImg: topVisited[0]?.img || '',
-      topCount: topVisited[0]?.count || 0,
-      summary: profile.personalityTraits.length > 0
-        ? `${profile.personalityTraits[0]}。${profile.personalityTraits[1] || ''}`
-        : '数据积累中，继续和 AI 聊天吧',
-    },
-  ]
+  const statContent: Record<string, React.ReactNode> = {
+    '吃过': (
+      <div className="px-5 pt-4 pb-6">
+        <p className="text-xs text-muted-foreground mb-4">累计去过 <span className="text-foreground font-bold">23</span> 家不同餐厅</p>
+        <div className="grid grid-cols-2 gap-3">
+          {['湘菜 7 次', '粤菜 5 次', '面食 4 次', '快餐 4 次', '粉面 3 次'].map(t => (
+            <div key={t} className="flex items-center gap-2 bg-secondary rounded-xl px-3 py-2">
+              <div className="w-1.5 h-1.5 rounded-full bg-primary shrink-0" />
+              <span className="text-xs text-foreground">{t}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    ),
+    '本月': (
+      <div className="px-5 pt-4 pb-6">
+        <p className="text-xs text-muted-foreground mb-4">3 月共出去吃了 <span className="text-foreground font-bold">7</span> 次</p>
+        <div className="space-y-2">
+          {p.recentVisits.slice(0, 5).map(v => (
+            <div key={v.name} className="flex items-center gap-3 bg-secondary rounded-xl px-3 py-2.5">
+              <img src={v.img} alt={v.name} className="w-8 h-8 rounded-lg object-cover shrink-0" />
+              <span className="text-xs font-medium flex-1 truncate">{v.name}</span>
+              <span className="text-[11px] text-muted-foreground">{v.date}</span>
+              <StarRating rating={v.rating} />
+            </div>
+          ))}
+        </div>
+      </div>
+    ),
+    '点评': (
+      <div className="px-5 pt-4 pb-6">
+        <p className="text-xs text-muted-foreground mb-4">已点评 <span className="text-foreground font-bold">12</span> 次，获得 120 积分</p>
+        <div className="space-y-2">
+          {p.recentVisits.filter(v => v.reviewed).map(v => (
+            <div key={v.name} className="bg-secondary rounded-xl px-4 py-3">
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-xs font-semibold">{v.name}</span>
+                <StarRating rating={v.rating} />
+              </div>
+              <p className="text-[11px] text-muted-foreground italic">"{v.note}"</p>
+            </div>
+          ))}
+          <div className="mt-3 text-center">
+            <span className="text-xs text-primary">还有 11 条未点评餐厅，写点评得积分 →</span>
+          </div>
+        </div>
+      </div>
+    ),
+  }
 
   return (
     <div className="min-h-screen bg-background">
       <div className="sticky top-0 z-40 bg-background/90 backdrop-blur-md border-b border-border">
-        <div className="max-w-5xl mx-auto px-5 sm:px-8 h-14 flex items-center gap-3">
-          <button onClick={() => navigate('/')} className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-secondary transition-colors">
+        <div className="max-w-3xl mx-auto px-5 h-14 flex items-center gap-3">
+          <button onClick={() => navigate('/')} className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-secondary transition-colors" aria-label="返回">
             <ArrowLeft className="w-4 h-4" />
           </button>
-          <span className="text-sm font-semibold">我的</span>
+          <span className="text-sm font-semibold">我的档案</span>
         </div>
       </div>
 
-      <div className="max-w-5xl mx-auto px-5 sm:px-8 py-8">
-        {/* Hero Banner */}
-        <div className="relative rounded-3xl overflow-hidden h-48 mb-8">
-          <div className="grid grid-cols-4 h-full gap-0.5">
-            {visitImages.map((r, i) => (
-              <div key={i} className="relative overflow-hidden">
-                <img src={r!.image} alt={r!.name} className="w-full h-full object-cover" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+      <div className="max-w-3xl mx-auto pb-20">
+        {/* Hero mosaic */}
+        <div className="relative h-52 overflow-hidden">
+          <div className="grid grid-cols-4 h-full">
+            {p.recentVisits.slice(0, 4).map((v, i) => (
+              <div key={v.name} className={`relative overflow-hidden ${i > 0 ? 'border-l-2 border-background' : ''}`}>
+                <img src={v.img} alt={v.name} className="w-full h-full object-cover scale-105" />
               </div>
-            ))}
-            {visitImages.length < 4 && Array.from({ length: 4 - visitImages.length }).map((_, i) => (
-              <div key={`empty-${i}`} className="bg-secondary" />
             ))}
           </div>
-          <div className="absolute inset-0 flex items-end p-5 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none">
-            <div className="flex items-center gap-3">
-              <div className="w-14 h-14 rounded-2xl bg-primary flex items-center justify-center text-2xl font-bold text-white shadow-lg ring-2 ring-white/30">
-                {profile.name?.charAt(0)}
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-black/5 to-black/50" />
+          <div className="absolute bottom-0 left-0 right-0 px-5 pb-4 flex items-end justify-between">
+            <div className="flex items-end gap-3">
+              <div className="w-14 h-14 rounded-2xl bg-primary flex items-center justify-center text-2xl font-bold text-white shadow-xl ring-2 ring-white/25 shrink-0">
+                {p.avatar}
               </div>
-              <div>
-                <h1 className="text-xl font-bold text-white leading-tight">{profile.name}</h1>
-                <p className="text-xs text-white/75 mt-0.5">
-                  {profile.spiceLevel && `${profile.spiceLevel}`}
-                  {profile.preferredCuisines.length > 0 && ` · ${profile.preferredCuisines.slice(0, 2).join('/')}`}
-                </p>
+              <div className="pb-0.5">
+                <h1 className="text-lg font-bold text-white leading-tight drop-shadow-sm">{p.name}</h1>
+                <p className="text-xs text-white/70 mt-0.5">{p.tagline}</p>
               </div>
+            </div>
+            <div className="flex flex-col gap-1.5 items-end pb-0.5">
+              {p.avoidList.map(a => (
+                <span key={a} className="flex items-center gap-1 text-[11px] bg-black/40 backdrop-blur-sm text-white/90 border border-white/20 px-2.5 py-1 rounded-full font-medium">
+                  <Ban className="w-2.5 h-2.5 text-red-300" />{a}
+                </span>
+              ))}
             </div>
           </div>
         </div>
 
-        {/* Stats */}
-        <div className="grid grid-cols-3 gap-3 mb-8">
-          {stats.map(s => (
-            <div key={s.label} className="bg-card rounded-2xl border border-border py-4 text-center">
-              <p className="text-2xl font-bold text-foreground">{s.value}</p>
-              <p className="text-xs text-muted-foreground mt-1">{s.label}</p>
+        {/* Clickable stats */}
+        <div className="bg-card border-b border-border">
+          <div className="grid grid-cols-3 divide-x divide-border">
+            {p.stats.map(s => (
+              <button
+                key={s.label}
+                onClick={() => setActiveStat(activeStat === s.label ? null : s.label)}
+                className={cn('py-4 text-center transition-colors', activeStat === s.label ? 'bg-primary/5' : 'hover:bg-secondary/60')}
+              >
+                <p className={cn('text-2xl font-bold transition-colors', activeStat === s.label ? 'text-primary' : 'text-foreground')}>{s.value}</p>
+                <p className={cn('text-[11px] mt-0.5 tracking-wide transition-colors', activeStat === s.label ? 'text-primary' : 'text-muted-foreground')}>{s.label}</p>
+                <div className={cn('mt-2 mx-auto h-0.5 w-6 rounded-full transition-all', activeStat === s.label ? 'bg-primary' : 'bg-transparent')} />
+              </button>
+            ))}
+          </div>
+          {activeStat && (
+            <div className="border-t border-border animate-in slide-in-from-top-2 duration-200">
+              {statContent[activeStat]}
             </div>
-          ))}
+          )}
         </div>
 
-        {/* Two-column layout */}
-        <div className="flex flex-col lg:flex-row gap-6">
-          {/* Left column */}
-          <div className="lg:w-80 shrink-0 space-y-5">
-            {(profile.allergies.length > 0 || profile.dislikedCuisines.length > 0) && (
-              <div className="bg-card rounded-2xl border border-border p-5">
-                <h3 className="text-sm font-bold mb-3">忌口 / 雷区</h3>
-                <div className="flex flex-wrap gap-2">
-                  {profile.allergies.map(a => (
-                    <span key={a} className="flex items-center gap-1 text-xs bg-red-50 text-red-500 border border-red-100 px-2.5 py-1 rounded-full">
-                      <Ban className="w-3 h-3" />{a}
-                    </span>
-                  ))}
-                  {profile.dislikedCuisines.map(c => (
-                    <span key={c} className="flex items-center gap-1 text-xs bg-secondary text-muted-foreground px-2.5 py-1 rounded-full">{c}</span>
-                  ))}
+        <div className="px-5 pt-8 space-y-10">
+
+          {/* 1. 本月记忆 */}
+          <section>
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <Calendar className="w-4 h-4 text-primary" />
+                <h2 className="text-base font-bold">本月记忆</h2>
+              </div>
+              <span className="text-xs text-muted-foreground">{memory.month}</span>
+            </div>
+            <div className="rounded-3xl overflow-hidden border border-border bg-card shadow-sm">
+              <div className="relative h-44 overflow-hidden">
+                <img src={memory.topImg} alt={memory.topShop} className="w-full h-full object-cover" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
+                <div className="absolute bottom-0 left-0 right-0 px-5 pb-4">
+                  <p className="text-white text-base font-bold">{memory.topShop}</p>
+                  <p className="text-white/70 text-xs mt-1 leading-relaxed italic">{memory.highlight}</p>
+                </div>
+                <div className="absolute top-4 right-4 bg-primary/90 backdrop-blur-sm text-white text-xs font-bold px-3 py-1.5 rounded-full">
+                  本月吃了 {memory.count} 次
                 </div>
               </div>
-            )}
+              <button
+                onClick={() => setMemoryExpanded(!memoryExpanded)}
+                className="w-full px-5 py-3.5 flex items-center justify-between hover:bg-secondary/40 transition-colors text-left"
+              >
+                <span className="text-xs text-muted-foreground leading-relaxed line-clamp-1">{memory.summary}</span>
+                {memoryExpanded
+                  ? <ChevronUp className="w-4 h-4 text-muted-foreground shrink-0 ml-3" />
+                  : <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0 ml-3" />
+                }
+              </button>
+              {memoryExpanded && (
+                <div className="px-5 pb-4 space-y-3 border-t border-border">
+                  <p className="text-xs text-muted-foreground leading-relaxed pt-3">{memory.summary}</p>
+                  <div className="flex items-start gap-2.5 bg-amber-50 border border-amber-100 rounded-2xl px-4 py-3">
+                    <Leaf className="w-3.5 h-3.5 text-amber-500 shrink-0 mt-0.5" />
+                    <p className="text-xs text-amber-700 leading-relaxed">{memory.healthNote}</p>
+                  </div>
+                </div>
+              )}
+            </div>
+          </section>
 
-            <div className="bg-card rounded-2xl border border-border p-5">
-              <SectionTitle>本月健康洞察</SectionTitle>
-              <div className="space-y-3">
-                {healthInsights.map(h => (
-                  <div key={h.label} className={cn('flex items-start gap-3 rounded-xl p-3', h.bg)}>
-                    <h.icon className={cn('w-4 h-4 mt-0.5 shrink-0', h.color)} />
-                    <div>
-                      <p className="text-xs font-semibold text-foreground">{h.label}</p>
-                      <p className="text-[11px] text-muted-foreground mt-0.5 leading-relaxed">{h.sub}</p>
+          {/* 2. 身边的人 */}
+          <section>
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <Heart className="w-4 h-4 text-primary" />
+                <h2 className="text-base font-bold">身边的人</h2>
+              </div>
+              <button className="text-xs text-primary flex items-center gap-0.5">
+                添加好友 <ChevronRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              {friends.map(f => (
+                <button
+                  key={f.name}
+                  onClick={() => setActiveFriend(f)}
+                  className="flex items-center gap-3 bg-card border border-border rounded-2xl px-4 py-3.5 hover:border-primary/40 hover:shadow-sm transition-all text-left"
+                >
+                  <div className={cn('w-10 h-10 rounded-xl flex items-center justify-center text-sm font-bold text-white shrink-0', f.avatarBg)}>
+                    {f.avatar}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 mb-0.5">
+                      <span className="text-sm font-semibold truncate">{f.name}</span>
+                      <span className="text-[10px] text-muted-foreground bg-secondary px-1.5 py-0.5 rounded-full shrink-0">{f.relation}</span>
                     </div>
+                    <p className="text-xs text-muted-foreground truncate">{f.tagline}</p>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </section>
+
+          {/* 3. 吃过的 */}
+          <section>
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <MapPin className="w-4 h-4 text-primary" />
+                <h2 className="text-base font-bold">吃过的</h2>
+              </div>
+              <button onClick={() => setShowAllVisits(!showAllVisits)} className="text-xs text-primary flex items-center gap-0.5">
+                {showAllVisits ? '收起' : '全部记录'} <ChevronRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+            <div className="space-y-2">
+              {visibleVisits.map((v, i) => {
+                const isReviewed = v.reviewed || !!reviewedMap[v.name]
+                const reviewNote = reviewedMap[v.name] || (v.reviewed ? v.note : '')
+                return (
+                  <div key={i} className="flex items-center gap-3.5 bg-card border border-border rounded-2xl p-3.5 hover:border-primary/25 transition-colors group">
+                    <div className="shrink-0 w-[60px] h-[60px] rounded-xl overflow-hidden">
+                      <img src={v.img} alt={v.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 mb-0.5">
+                        <span className="text-sm font-semibold truncate">{v.name}</span>
+                        {v.checkins > 1 && (
+                          <span className="shrink-0 text-[10px] bg-primary/10 text-primary px-1.5 py-0.5 rounded-full font-medium">×{v.checkins}</span>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-1 mb-1">
+                        <MapPin className="w-3 h-3 text-muted-foreground shrink-0" />
+                        <span className="text-[11px] text-muted-foreground">{v.category}</span>
+                      </div>
+                      {isReviewed && reviewNote && (
+                        <p className="text-[11px] text-muted-foreground italic truncate">"{reviewNote}"</p>
+                      )}
+                    </div>
+                    <div className="shrink-0 flex flex-col items-end gap-1.5">
+                      <StarRating rating={v.rating} />
+                      <span className="text-[10px] text-muted-foreground">{v.date}</span>
+                      {!isReviewed ? (
+                        <button
+                          onClick={() => setReviewTarget(v)}
+                          className="flex items-center gap-0.5 text-[10px] text-primary font-semibold bg-primary/10 hover:bg-primary/20 px-2 py-0.5 rounded-full transition-colors"
+                        >
+                          <PenLine className="w-2.5 h-2.5" />写点评
+                        </button>
+                      ) : (
+                        <span className="flex items-center gap-0.5 text-[10px] text-emerald-600">
+                          <Check className="w-2.5 h-2.5" />已点评
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          </section>
+
+          {/* 4. 积分 & 优惠 */}
+          <section>
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <Trophy className="w-4 h-4 text-amber-500" />
+                <h2 className="text-base font-bold">积分 & 专属优惠</h2>
+              </div>
+              <span className="text-sm font-bold text-primary">{p.points} 积分</span>
+            </div>
+            <div className="bg-card border border-border rounded-3xl p-5 mb-4">
+              <div className="flex gap-2 mb-3">
+                {Array.from({ length: p.stampsTotal }).map((_, i) => (
+                  <div key={i} className={cn('flex-1 aspect-square rounded-xl flex items-center justify-center transition-all', i < p.stamps ? 'bg-primary shadow-sm' : 'bg-muted border border-dashed border-border')}>
+                    {i < p.stamps && <Check className="w-3.5 h-3.5 text-white" />}
+                  </div>
+                ))}
+              </div>
+              <p className="text-xs text-muted-foreground mb-4">
+                再集 <span className="text-primary font-bold">{p.stampsTotal - p.stamps}</span> 章可兑换一份免费小食
+              </p>
+              <div className="grid grid-cols-3 gap-2">
+                {[
+                  { act: '写点评', pts: '+10', sub: '积分' },
+                  { act: '打卡到店', pts: '+5', sub: '积分' },
+                  { act: '邀请好友', pts: '+50', sub: '积分' },
+                ].map(item => (
+                  <div key={item.act} className="bg-secondary rounded-2xl py-2.5 text-center">
+                    <p className="text-sm font-bold text-primary">{item.pts}<span className="text-[10px] font-normal"> {item.sub}</span></p>
+                    <p className="text-[10px] text-muted-foreground mt-0.5">{item.act}</p>
                   </div>
                 ))}
               </div>
             </div>
-
-            {profile.personalityTraits.length > 0 && (
-              <div className="bg-card rounded-2xl border border-border p-5">
-                <SectionTitle>AI 对你的了解</SectionTitle>
-                <div className="space-y-2.5">
-                  {profile.personalityTraits.map((t, i) => (
-                    <div key={i} className="flex gap-2.5 items-start">
-                      <span className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 flex-shrink-0" />
-                      <p className="text-xs text-muted-foreground leading-relaxed">{t}</p>
+            <div className="grid grid-cols-3 gap-3">
+              {coupons.map((c, i) => (
+                <div key={i} className={cn('rounded-2xl overflow-hidden border border-border bg-card', c.used && 'opacity-50')}>
+                  <div className="relative h-[72px] overflow-hidden">
+                    <img src={c.img} alt={c.shop} className="w-full h-full object-cover" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/65 to-transparent" />
+                    <span className="absolute top-2 left-2 bg-primary text-white text-[10px] font-bold px-1.5 py-0.5 rounded-md">{c.tag}</span>
+                    <p className="absolute bottom-2 left-2 text-white text-[10px] font-semibold drop-shadow truncate right-2">{c.shop}</p>
+                  </div>
+                  <div className="px-2.5 py-2">
+                    <p className="text-[11px] font-medium text-foreground leading-snug mb-1.5">{c.desc}</p>
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] text-muted-foreground">{c.expire}</span>
+                      <button
+                        onClick={() => setClaimedCoupons(prev => ({ ...prev, [i]: true }))}
+                        disabled={c.used || !!claimedCoupons[i]}
+                        className={cn(
+                          'text-[10px] font-semibold px-2 py-0.5 rounded-lg transition-all',
+                          (c.used || claimedCoupons[i])
+                            ? 'bg-muted text-muted-foreground cursor-not-allowed'
+                            : 'bg-primary text-white hover:opacity-90 active:scale-95'
+                        )}
+                      >
+                        {c.used ? '已使用' : claimedCoupons[i] ? '已领' : '领取'}
+                      </button>
                     </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Right column */}
-          <div className="flex-1 min-w-0 space-y-5">
-            {/* Dining Memory */}
-            <div className="bg-card rounded-2xl border border-border p-5">
-              <SectionTitle>饮食记忆</SectionTitle>
-              {memoryMonths.map((m, i) => (
-                <div key={i} className="space-y-4">
-                  {/* Monthly overview header */}
-                  <button
-                    onClick={() => setExpandMemory(expandMemory === i ? null : i)}
-                    className="w-full flex items-center gap-4 p-3 rounded-xl bg-secondary/50 hover:bg-secondary transition-colors text-left"
-                  >
-                    <div className="w-12 h-12 rounded-xl overflow-hidden shrink-0">
-                      <img src={m.topImg} alt={m.topShop} className="w-full h-full object-cover" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <Calendar className="w-3.5 h-3.5 text-muted-foreground" />
-                        <span className="text-xs font-semibold text-muted-foreground">{m.month}</span>
-                      </div>
-                      <p className="text-sm font-semibold text-foreground mt-0.5">最爱 {m.topShop}</p>
-                    </div>
-                    <div className="text-right shrink-0">
-                      <p className="text-lg font-bold text-primary">{m.totalMeals}</p>
-                      <p className="text-[10px] text-muted-foreground">次外食</p>
-                    </div>
-                    <ChevronDown className={cn('w-4 h-4 text-muted-foreground shrink-0 transition-transform', expandMemory === i && 'rotate-180')} />
-                  </button>
-
-                  {expandMemory === i && (
-                    <div className="space-y-4 animate-in fade-in duration-200">
-                      {/* Quick stats row */}
-                      <div className="grid grid-cols-3 gap-2">
-                        <div className="rounded-xl bg-orange-50 px-3 py-2.5 text-center">
-                          <p className="text-sm font-bold text-orange-600">{m.spicyPct}%</p>
-                          <p className="text-[10px] text-muted-foreground mt-0.5">辣食占比</p>
-                        </div>
-                        <div className="rounded-xl bg-amber-50 px-3 py-2.5 text-center">
-                          <p className="text-sm font-bold text-amber-600">
-                            <Star className="w-3 h-3 fill-amber-500 text-amber-500 inline mr-0.5" />{m.avgScore}
-                          </p>
-                          <p className="text-[10px] text-muted-foreground mt-0.5">平均评分</p>
-                        </div>
-                        <div className="rounded-xl bg-blue-50 px-3 py-2.5 text-center">
-                          <p className="text-sm font-bold text-blue-600">{topCuisines.length}</p>
-                          <p className="text-[10px] text-muted-foreground mt-0.5">涉猎菜系</p>
-                        </div>
-                      </div>
-
-                      {/* Top restaurants frequency */}
-                      <div>
-                        <p className="text-xs font-semibold text-foreground mb-3">常去的店</p>
-                        <div className="space-y-2.5">
-                          {topVisited.map(shop => (
-                            <div key={shop.name} className="flex items-center gap-3">
-                              <div className="w-8 h-8 rounded-lg overflow-hidden shrink-0">
-                                <img src={shop.img} alt={shop.name} className="w-full h-full object-cover" />
-                              </div>
-                              <div className="flex-1 min-w-0">
-                                <div className="flex items-center justify-between mb-1">
-                                  <span className="text-xs font-medium text-foreground truncate">{shop.name}</span>
-                                  <span className="text-[11px] text-primary font-semibold shrink-0 ml-2">{shop.count} 次</span>
-                                </div>
-                                <div className="h-1.5 bg-secondary rounded-full overflow-hidden">
-                                  <div
-                                    className="h-full bg-primary rounded-full transition-all"
-                                    style={{ width: `${(shop.count / maxCount) * 100}%` }}
-                                  />
-                                </div>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-
-                      {/* Cuisine distribution */}
-                      <div>
-                        <p className="text-xs font-semibold text-foreground mb-2.5">口味分布</p>
-                        <div className="flex flex-wrap gap-2">
-                          {topCuisines.map(([cuisine, count]) => (
-                            <span key={cuisine} className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-secondary rounded-full text-xs">
-                              <Utensils className="w-3 h-3 text-primary" />
-                              <span className="font-medium text-foreground">{cuisine}</span>
-                              <span className="text-muted-foreground">{Math.round((count / totalVisits) * 100)}%</span>
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-
-                      {/* AI summary */}
-                      <div className="bg-accent/50 rounded-xl px-4 py-3 border border-primary/10">
-                        <p className="text-xs text-foreground/70 leading-relaxed">{m.summary}</p>
-                      </div>
-                    </div>
-                  )}
+                  </div>
                 </div>
               ))}
             </div>
+          </section>
 
-            {/* Preferred cuisines */}
-            {profile.preferredCuisines.length > 0 && (
-              <div className="bg-card rounded-2xl border border-border p-5">
-                <SectionTitle>偏好菜系</SectionTitle>
-                <div className="flex flex-wrap gap-2">
-                  {profile.preferredCuisines.map(c => (
-                    <span key={c} className="px-3 py-1.5 bg-accent text-accent-foreground rounded-full text-xs font-medium">{c}</span>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Linked Friends */}
-            <div className="bg-card rounded-2xl border border-border p-5">
-              <SectionTitle>好友饮食偏好</SectionTitle>
-              <p className="text-[11px] text-muted-foreground -mt-3 mb-4">关联朋友的口味，一起吃饭时 AI 帮你们找到都满意的店</p>
-              <div className="space-y-2.5">
-                {linkedFriends.map(f => (
-                  <button
-                    key={f.name}
-                    onClick={() => setSelectedFriend(f)}
-                    className="w-full flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-secondary/50 transition-colors text-left group"
-                  >
-                    <div className={cn('w-10 h-10 rounded-xl flex items-center justify-center text-sm font-bold text-white shrink-0', f.avatarBg)}>
-                      {f.avatar}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm font-semibold text-foreground">{f.name}</span>
-                        <span className="text-[10px] text-muted-foreground bg-secondary px-1.5 py-0.5 rounded-full">{f.relation}</span>
-                      </div>
-                      <p className="text-[11px] text-muted-foreground mt-0.5 truncate">{f.tagline}</p>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors shrink-0" />
-                  </button>
-                ))}
-              </div>
-              <button className="w-full mt-3 flex items-center justify-center gap-1.5 py-2.5 rounded-xl border border-dashed border-border text-xs text-muted-foreground hover:text-primary hover:border-primary/40 transition-colors">
-                <Users className="w-3.5 h-3.5" />
-                添加好友
-              </button>
+          {/* 5. 健康洞察 */}
+          <section className="pb-4">
+            <div className="flex items-center gap-2 mb-4">
+              <Leaf className="w-4 h-4 text-emerald-500" />
+              <h2 className="text-base font-bold">健康洞察</h2>
             </div>
-          </div>
+            <div className="grid grid-cols-3 gap-3">
+              {healthInsights.map(h => (
+                <div key={h.label} className={cn('rounded-2xl p-4 border', h.bg, h.border)}>
+                  <h.icon className={cn('w-5 h-5 mb-2.5', h.color)} />
+                  <p className="text-xs font-semibold text-foreground leading-snug mb-1">{h.label}</p>
+                  <p className="text-[10px] text-muted-foreground leading-relaxed">{h.sub}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+
         </div>
       </div>
 
-      {selectedFriend && <FriendSheet friend={selectedFriend} onClose={() => setSelectedFriend(null)} />}
+      {activeFriend && <FriendSheet friend={activeFriend} onClose={() => setActiveFriend(null)} />}
+      {reviewTarget && (
+        <ReviewModal
+          visit={reviewTarget}
+          onClose={() => setReviewTarget(null)}
+          onSubmit={note => {
+            setReviewedMap(prev => ({ ...prev, [reviewTarget.name]: note }))
+            setReviewTarget(null)
+          }}
+        />
+      )}
     </div>
   )
 }
