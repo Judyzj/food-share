@@ -5,6 +5,7 @@ import {
   MapPin, Star, Clock, Zap, Flame, Coins, Moon, Leaf
 } from 'lucide-react'
 import { getProfile, getActiveUser, setActiveUser, clearNewUserData } from '@/lib/profileStore'
+import { restaurants } from '@/data/restaurants'
 import { cn } from '@/lib/utils'
 
 const quickTags = [
@@ -16,51 +17,69 @@ const quickTags = [
   { label: '不想排队', icon: Zap },
 ]
 
-const mockRestaurants = [
-  {
-    id: 'r01',
-    name: '湘里人家',
-    dish: '辣椒炒肉',
-    price: 18,
-    distance: '300m',
-    rating: 4.8,
-    time: '约15分钟',
-    aiReason: '你最近常去，辣椒炒肉是你的最爱——考试周来份 comfort food 吧',
-    imageUrl: 'https://images.unsplash.com/photo-1603360946369-dc9bb6258143?w=400&q=80',
-    tags: ['辣味', '家常菜'],
-    liked: false,
-  },
-  {
-    id: 'r05',
-    name: '日日顺煲仔饭',
-    dish: '腊味煲仔饭',
-    price: 22,
-    distance: '150m',
-    rating: 4.6,
-    time: '约10分钟',
-    aiReason: '上次你给了满分好评，"锅巴真的绝"——距上次已经 9 天了',
-    imageUrl: 'https://images.unsplash.com/photo-1569050467447-ce54b3bbc37d?w=400&q=80',
-    tags: ['粤式', '煲仔饭'],
-    liked: true,
-  },
-  {
-    id: 'r28',
-    name: '重庆小面',
-    dish: '豌杂面',
-    price: 12,
-    distance: '280m',
-    rating: 4.5,
-    time: '约8分钟',
-    aiReason: '你说过豌杂面 YYDS，今天中午去刚好不用排队',
-    imageUrl: 'https://images.unsplash.com/photo-1555126634-323283e090fa?w=400&q=80',
-    tags: ['面食', '麻辣'],
-    liked: false,
-  },
-]
+function getAiReasons(profile: ReturnType<typeof getProfile>) {
+  const visited = new Map<string, { count: number; lastComment: string; lastDate: string }>()
+  profile.visitHistory.forEach(v => {
+    const prev = visited.get(v.restaurantId)
+    if (!prev || v.date > prev.lastDate) {
+      visited.set(v.restaurantId, {
+        count: (prev?.count || 0) + 1,
+        lastComment: v.comment,
+        lastDate: v.date,
+      })
+    } else {
+      visited.set(v.restaurantId, { ...prev, count: prev.count + 1 })
+    }
+  })
 
-function RestaurantCard({ restaurant }: { restaurant: typeof mockRestaurants[0] }) {
+  return (r: typeof restaurants[0]) => {
+    const history = visited.get(r.id)
+    if (history) {
+      if (history.count >= 2) return `你已经来过 ${history.count} 次了，上次说"${history.lastComment}"——老地方走起`
+      return `上次打卡你评价"${history.lastComment}"，要不要再来一次？`
+    }
+    if (profile.preferredCuisines.some(c => r.cuisine.includes(c.replace('·煲仔饭', '').replace('粤菜', ''))))
+      return `你喜欢${r.cuisine}，这家 ${r.ratings.taste} 分好评，值得一试`
+    if (r.avgPrice <= (profile.avgBudget || 20))
+      return `均价 ¥${r.avgPrice}，${r.tags[0]} ${r.tags[1]}，性价比之选`
+    return `${r.cuisine}人气店，${r.ratings.taste} 分 · ${r.reviewCount} 条评价`
+  }
+}
+
+function getRecommended(profile: ReturnType<typeof getProfile>) {
+  const school = profile.school || 'sysu'
+
+  const scored = restaurants.map(r => {
+    let score = 0
+    const dist = r.distance[school]
+    if (dist) {
+      const meters = dist.includes('km') ? parseFloat(dist) * 1000 : parseFloat(dist)
+      score += Math.max(0, 20 - meters / 100)
+    }
+    if (profile.visitHistory.some(v => v.restaurantId === r.id)) score += 15
+    if (profile.preferredCuisines.some(c => r.cuisine.includes(c.split('·')[0]))) score += 10
+    if (r.avgPrice <= (profile.avgBudget || 20) + 5) score += 5
+    score += r.ratings.taste * 2
+    score += Math.random() * 3
+    return { ...r, score }
+  })
+
+  return scored.sort((a, b) => b.score - a.score).slice(0, 5)
+}
+
+interface CardRestaurant {
+  id: string; name: string; cuisine: string; avgPrice: number
+  image: string; tags: string[]; distance: Record<string, string>
+  ratings: { taste: number }; reviewCount: number
+  dishes: { name: string; price: number; popular: boolean }[]
+  aiReason: string
+}
+
+function RestaurantCard({ restaurant, school }: { restaurant: CardRestaurant; school: string }) {
   const navigate = useNavigate()
-  const [liked, setLiked] = useState(restaurant.liked)
+  const [liked, setLiked] = useState(false)
+  const topDish = restaurant.dishes.find(d => d.popular) || restaurant.dishes[0]
+  const dist = restaurant.distance[school] || ''
 
   return (
     <article
@@ -70,7 +89,7 @@ function RestaurantCard({ restaurant }: { restaurant: typeof mockRestaurants[0] 
       <div className="flex">
         <div className="relative w-28 sm:w-36 shrink-0 overflow-hidden">
           <img
-            src={restaurant.imageUrl}
+            src={restaurant.image}
             alt={restaurant.name}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
             style={{ aspectRatio: '1/1' }}
@@ -91,15 +110,14 @@ function RestaurantCard({ restaurant }: { restaurant: typeof mockRestaurants[0] 
               <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0 mt-0.5 group-hover:text-primary transition-colors" />
             </div>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground mb-2">
-              <span className="font-medium text-foreground">{restaurant.dish}</span>
-              <span className="font-semibold text-primary">¥{restaurant.price}</span>
-              <span className="flex items-center gap-1"><MapPin className="w-3 h-3" />{restaurant.distance}</span>
-              <span className="flex items-center gap-1"><Star className="w-3 h-3 fill-amber-400 text-amber-400" />{restaurant.rating}</span>
-              <span className="flex items-center gap-1"><Clock className="w-3 h-3" />{restaurant.time}</span>
+              <span className="font-medium text-foreground">{topDish.name}</span>
+              <span className="font-semibold text-primary">¥{topDish.price}</span>
+              {dist && <span className="flex items-center gap-1"><MapPin className="w-3 h-3" />{dist}</span>}
+              <span className="flex items-center gap-1"><Star className="w-3 h-3 fill-amber-400 text-amber-400" />{restaurant.ratings.taste}</span>
             </div>
             <div className="flex gap-1.5 flex-wrap mb-2">
-              {restaurant.tags.map(tag => (
-                <span key={tag} className="px-2 py-0.5 rounded-full bg-secondary text-xs text-secondary-foreground">{tag}</span>
+              {restaurant.tags.slice(0, 2).map(tag => (
+                <span key={tag} className="px-2 py-0.5 rounded-full bg-secondary text-xs text-secondary-foreground">{tag.replace('#', '')}</span>
               ))}
             </div>
           </div>
@@ -119,6 +137,11 @@ export function HomePage() {
   const activeUser = getActiveUser()
   const [input, setInput] = useState('')
   const [activeTag, setActiveTag] = useState<string | null>(null)
+
+  const school = profile.school || 'sysu'
+  const recommended = getRecommended(profile)
+  const reasonFn = getAiReasons(profile)
+  const cards: CardRestaurant[] = recommended.map(r => ({ ...r, aiReason: reasonFn(r) }))
 
   const handleSend = (text?: string) => {
     const q = (text ?? input).trim()
@@ -164,7 +187,7 @@ export function HomePage() {
               onClick={handleSwitchUser}
               className="text-xs text-muted-foreground bg-secondary px-2.5 py-1 rounded-full hover:bg-accent transition-colors"
             >
-              {activeUser === 'demo' ? '小陈' : '新用户'}
+              切换到{activeUser === 'demo' ? '新用户' : '小陈'}
             </button>
           </div>
           <h1 className="text-3xl sm:text-4xl font-bold text-foreground leading-tight text-balance">
@@ -176,7 +199,7 @@ export function HomePage() {
           </p>
         </div>
 
-        {/* Quick tags — above input */}
+        {/* Quick tags */}
         <div className="flex flex-wrap gap-2 mb-3">
           {quickTags.map(({ label, icon: Icon }) => (
             <button
@@ -273,8 +296,8 @@ export function HomePage() {
           </button>
         </div>
         <div className="flex flex-col gap-3">
-          {mockRestaurants.map(r => (
-            <RestaurantCard key={r.id} restaurant={r} />
+          {cards.map(r => (
+            <RestaurantCard key={r.id} restaurant={r} school={school} />
           ))}
         </div>
       </section>

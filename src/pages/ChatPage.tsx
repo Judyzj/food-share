@@ -6,6 +6,7 @@ import { restaurants } from '@/data/restaurants'
 import { RestaurantCard } from '@/components/RestaurantCard'
 import { getProfile, saveProfile, getChatHistory, saveChatHistory, getActiveUser } from '@/lib/profileStore'
 import { cn } from '@/lib/utils'
+import { generateMockReply } from '@/lib/mockChat'
 
 const STARTERS = [
   { emoji: '🤔', text: '今天吃什么', query: '帮我想想今天吃什么' },
@@ -141,10 +142,17 @@ export function ChatPage() {
       setMessages(updated)
       saveChatHistory(updated)
       if (activeUser !== 'demo') extractProfile(updated)
-    } catch (err) {
-      const errMsg = err instanceof Error ? err.message : '未知错误'
-      const errChat: ChatMessage = { id: `e-${Date.now()}`, role: 'assistant', content: `连接失败：${errMsg}\n\n请确认后端已启动 (node server/index.js)`, timestamp: Date.now() }
-      const updated = [...next, errChat]
+    } catch {
+      await new Promise(r => setTimeout(r, 800 + Math.random() * 1200))
+      const mock = generateMockReply(text.trim(), profileRef.current, next.length)
+      const mockMsg: ChatMessage = {
+        id: `a-${Date.now()}`,
+        role: 'assistant',
+        content: mock.content,
+        timestamp: Date.now(),
+        recommendations: mock.recs && mock.recs.length > 0 ? mock.recs : undefined,
+      }
+      const updated = [...next, mockMsg]
       setMessages(updated)
       saveChatHistory(updated)
     } finally {

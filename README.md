@@ -1,73 +1,76 @@
-# React + TypeScript + Vite
+# 🍜 去哪吃 — 大学城 AI 美食推荐助手
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+> 基于 AI 的校园美食推荐 Web App，通过自然语言对话帮助大学生快速决定「今天吃什么」。
 
-Currently, two official plugins are available:
+## 功能亮点
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **AI 智能推荐** — 结合用户口味偏好、消费习惯、位置距离，千人千面地推荐餐厅
+- **自然语言对话** — 像和朋友聊天一样说出需求（"想吃辣的，15 块以内"），AI 即时推荐
+- **食评接力 & 热榜** — UGC 社区玩法，每周话题投票，发现被低估的宝藏店铺
+- **饭搭子拼桌** — 发起 / 加入拼饭，解决一个人不好意思点大份的问题
+- **个人画像** — 自动生成口味标签、消费分析、打卡足迹，越用越懂你
 
-## React Compiler
+## 技术栈
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+| 层 | 技术 |
+|---|------|
+| 前端框架 | React 19 + TypeScript |
+| 构建工具 | Vite 8 |
+| 样式方案 | Tailwind CSS 4 |
+| 路由 | React Router 7 |
+| 图表 | Recharts |
+| AI 模型 | Gemini 2.5 Flash (Google Generative AI) |
+| 后端 | Express / Vercel Serverless Functions |
 
-## Expanding the ESLint configuration
+## 页面预览
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+| 页面 | 说明 |
+|------|------|
+| `/` | 首页 — AI 推荐卡片 + 快捷标签 + 自然语言输入 |
+| `/chat` | AI 对话 — 多轮对话推荐餐厅，支持卡片展示 |
+| `/discover` | 发现 — 食评接力、热榜、附近、活动四大板块 |
+| `/buddy` | 饭搭子 — 浏览 / 发起拼饭邀请 |
+| `/profile` | 我的 — 口味画像、消费统计、打卡记录、好友列表 |
+| `/restaurant/:id` | 餐厅详情 — 菜品、评分、评价、距离信息 |
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## 快速开始
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+```bash
+# 克隆仓库
+git clone https://github.com/Judyzj/food-share.git
+cd food-share
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+# 安装依赖
+npm install
+
+# 配置环境变量
+cp .env.example .env
+# 编辑 .env，填入你的 Gemini API Key
+
+# 启动开发服务器
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## 项目结构
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
 ```
+src/
+├── pages/           # 页面组件
+│   ├── HomePage.tsx        # 首页 & AI 推荐
+│   ├── ChatPage.tsx        # AI 对话
+│   ├── DiscoverPage.tsx    # 社区发现
+│   ├── BuddyPage.tsx       # 饭搭子
+│   ├── ProfilePage.tsx     # 个人中心
+│   └── RestaurantPage.tsx  # 餐厅详情
+├── components/      # 通用组件
+├── lib/             # 工具函数 & 状态管理
+├── data/            # 模拟数据 & 类型定义
+└── assets/          # 静态资源
+
+api/                 # Vercel Serverless Functions
+server/              # Express 开发服务器
+```
+
+## License
+
+MIT

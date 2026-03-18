@@ -1,17 +1,33 @@
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { MapPin, MessageCircle, Search, Bell, User, Compass } from 'lucide-react'
+import { MapPin, MessageCircle, Search, Bell, User, Compass, UsersRound } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { getProfile } from '@/lib/profileStore'
 
 const navItems = [
-  { path: '/', label: '首页' },
-  { path: '/discover', label: '发现' },
-  { path: '/discover', label: '附近' },
+  { path: '/', label: '首页', tab: '' },
+  { path: '/discover', label: '发现', tab: '' },
+  { path: '/buddy', label: '饭搭子', tab: '' },
 ]
 
 export function Layout() {
   const location = useLocation()
   const navigate = useNavigate()
   const isDetail = location.pathname.startsWith('/restaurant/')
+  const profile = getProfile()
+  const displayName = profile.name || '我的'
+
+  const isNavActive = (item: typeof navItems[0]) => {
+    if (item.path === '/') return location.pathname === '/'
+    return location.pathname.startsWith(item.path)
+  }
+
+  const handleNavClick = (item: typeof navItems[0]) => {
+    if (item.tab) {
+      navigate(`${item.path}?tab=${item.tab}`)
+    } else {
+      navigate(item.path)
+    }
+  }
 
   return (
     <div className="min-h-screen bg-background">
@@ -34,30 +50,26 @@ export function Layout() {
 
             {/* Center nav */}
             <nav className="hidden md:flex items-center gap-1">
-              {navItems.map(item => {
-                const active = item.path === '/'
-                  ? location.pathname === '/'
-                  : location.pathname.startsWith(item.path)
-                return (
-                  <button
-                    key={item.label}
-                    onClick={() => navigate(item.path)}
-                    className={cn(
-                      'px-4 py-2 rounded-lg text-sm font-medium transition-colors',
-                      active && item.label === (location.pathname === '/' ? '首页' : location.pathname.startsWith('/discover') ? '发现' : '')
-                        ? 'bg-accent text-accent-foreground'
-                        : 'text-muted-foreground hover:text-foreground hover:bg-secondary'
-                    )}
-                  >
-                    {item.label}
-                  </button>
-                )
-              })}
+              {navItems.map(item => (
+                <button
+                  key={item.label}
+                  onClick={() => handleNavClick(item)}
+                  className={cn(
+                    'px-4 py-2 rounded-lg text-sm font-medium transition-colors',
+                    isNavActive(item)
+                      ? 'bg-accent text-accent-foreground'
+                      : 'text-muted-foreground hover:text-foreground hover:bg-secondary'
+                  )}
+                >
+                  {item.label}
+                </button>
+              ))}
             </nav>
 
             {/* Right actions */}
             <div className="flex items-center gap-2">
               <button
+                onClick={() => navigate('/chat?q=搜索附近美食')}
                 className="w-9 h-9 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
                 aria-label="搜索"
               >
@@ -71,6 +83,7 @@ export function Layout() {
                 <MessageCircle className="w-[18px] h-[18px]" />
               </button>
               <button
+                onClick={() => navigate('/discover?tab=活动')}
                 className="w-9 h-9 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
                 aria-label="通知"
               >
@@ -84,7 +97,7 @@ export function Layout() {
                 <div className="w-7 h-7 rounded-full bg-primary flex items-center justify-center">
                   <User className="w-3.5 h-3.5 text-primary-foreground" />
                 </div>
-                <span className="text-sm font-medium text-foreground hidden sm:block">小陈</span>
+                <span className="text-sm font-medium text-foreground hidden sm:block">{displayName}</span>
               </button>
             </div>
           </div>
@@ -94,6 +107,7 @@ export function Layout() {
             {[
               { path: '/', label: '首页', icon: MapPin },
               { path: '/discover', label: '发现', icon: Compass },
+              { path: '/buddy', label: '饭搭子', icon: UsersRound },
               { path: '/chat', label: '聊聊', icon: MessageCircle },
               { path: '/profile', label: '我的', icon: User },
             ].map(item => {
